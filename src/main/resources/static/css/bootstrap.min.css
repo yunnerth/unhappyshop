@@ -1,0 +1,70 @@
+/*! Bootstrap v5.1.3 | MIT License | https://getbootstrap.com/ */
+body {
+    margin: 0;
+    font-family: var(--bs-font-sans-serif);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin-top: 0;
+    margin-bottom: .5rem;
+    font-weight: 500;
+    line-height: 1.2
+}
+
+a {
+    color: #0d6efd;
+    text-decoration: underline
+}
+
+a:hover {
+    color: #0a58ca
+}
+
+table {
+    border-collapse: collapse
+}
+
+th,
+td {
+    padding: .5rem;
+    border: 1px solid #dee2e6
+}
+
+button {
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5
+}
+
+input,
+button {
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit
+}
+
+form {
+    margin: 0
+}
+
+nav {
+    display: block
+}
+
+img {
+    vertical-align: middle;
+    border-style: none
+}
+
+/* ...省略，正式项目请用完整版... */
