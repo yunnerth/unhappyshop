@@ -24,6 +24,9 @@ public class Product {
     @Column(nullable = false)
     private Integer stock = 0;
 
+    @Version
+    private long version = 0L;
+
     private String imageUrl;
 
     // Getter和Setter
@@ -65,6 +68,21 @@ public class Product {
 
     public void setStock(Integer stock) {
         this.stock = stock;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void decreaseStock(int quantity) {
+        if (this.stock < quantity) {
+            throw new IllegalStateException("库存不足，剩余: " + this.stock);
+        }
+        this.stock -= quantity;
+    }
+
+    public void increaseStock(int quantity) {
+        this.stock += quantity;
     }
 
     public String getImageUrl() {

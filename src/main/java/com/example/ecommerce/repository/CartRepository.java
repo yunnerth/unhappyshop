@@ -1,6 +1,7 @@
 package com.example.ecommerce.repository;
 
 import com.example.ecommerce.entity.CartItem;
+import com.example.ecommerce.entity.Product;
 import com.example.ecommerce.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -10,6 +11,5 @@ import java.util.Optional;
 @Repository
 public interface CartRepository extends JpaRepository<CartItem, Long> {
     List<CartItem> findByUser(User user);
-    Optional<CartItem> findByUserAndProduct(User user, com.example.ecommerce.entity.Product product);
-    void deleteByUser(User user);
+    Optional<CartItem> findByUserAndProduct(User user, Product product);
 }

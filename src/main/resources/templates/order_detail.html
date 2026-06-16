@@ -3,23 +3,88 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>订单详情</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
 <body>
-    <div class="container mt-5">
-        <h2>订单详情</h2>
-        <div th:if="${order != null}">
-            <p><strong>订单号：</strong><span th:text="${order.id}"></span></p>
-            <p><strong>总金额：</strong>¥<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></span></p>
-            <p><strong>状态：</strong><span th:text="${order.status}"></span></p>
-            <p><strong>下单时间：</strong><span
-                    th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/"><i class="fas fa-shopping-cart me-2"></i>电商商城</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/products"><i class="fas fa-store me-1"></i>商品列表</a>
+                <a class="nav-link" href="/cart"><i class="fas fa-shopping-basket me-1"></i>购物车</a>
+                <a class="nav-link" href="/order/list"><i class="fas fa-list-alt me-1"></i>我的订单</a>
+                <span class="nav-link text-light"><i class="fas fa-user me-1"></i><span th:text="${#authentication.name}"></span></span>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-link nav-link"><i class="fas fa-sign-out-alt me-1"></i>退出</button>
+                </form>
+            </div>
         </div>
-        <a href="/order/list" class="btn btn-secondary">返回订单列表</a>
-        <a href="/products" class="btn btn-primary">继续购物</a>
+    </nav>
+
+    <div class="container mt-4">
+        <h2>订单详情</h2>
+        <div th:if="${message}" class="alert alert-success"><span th:text="${message}"></span></div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>订单号：<span th:text="${order.orderNumber}"></span></strong>
+                <span>
+                    <span th:if="${order.status == 'PENDING_PAYMENT'}" class="badge bg-warning">待支付</span>
+                    <span th:if="${order.status == 'PAID'}" class="badge bg-success">已支付</span>
+                    <span th:if="${order.status == 'CANCELLED'}" class="badge bg-secondary">已取消</span>
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <small class="text-muted">下单时间</small>
+                        <p th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">过期时间</small>
+                        <p th:text="${#temporals.format(order.expireTime, 'yyyy-MM-dd HH:mm:ss')}"></p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">商品件数</small>
+                        <p th:text="${#lists.size(order.orderItems)} + ' 件'"></p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">订单总额</small>
+                        <p class="text-danger fw-bold fs-5">¥<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h5>商品明细</h5>
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr><th>商品名称</th><th>单价</th><th>数量</th><th>小计</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${order.orderItems}">
+                    <td th:text="${item.productName}"></td>
+                    <td>¥<span th:text="${#numbers.formatDecimal(item.price, 1, 2)}"></span></td>
+                    <td th:text="${item.quantity}"></td>
+                    <td>¥<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}"></span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between mt-3">
+            <a href="/order/list" class="btn btn-secondary">返回订单列表</a>
+            <a th:if="${order.status == 'PENDING_PAYMENT'}"
+               th:href="@{'/order/pay/' + ${order.id}}"
+               class="btn btn-warning btn-lg">去支付</a>
+        </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

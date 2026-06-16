@@ -12,7 +12,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.authentication.AuthenticationManager;
 
 @Configuration
 @EnableWebSecurity
@@ -20,7 +19,6 @@ public class SecurityConfig {
 
     private final UserRepository userRepository;
 
-    // 使用@Autowired字段注入，避免构造函数问题
     public SecurityConfig(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
@@ -28,9 +26,11 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/register", "/login", "/css/**", "/js/**", "/images/**", "/img/**")
                         .permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
@@ -40,7 +40,8 @@ public class SecurityConfig {
                 .logout(logout -> logout
                         .logoutSuccessUrl("/")
                         .permitAll())
-                // 关键：显式设置 UserDetailsService
+                .exceptionHandling(ex -> ex
+                        .accessDeniedPage("/login?denied"))
                 .userDetailsService(userDetailsService());
 
         return http.build();

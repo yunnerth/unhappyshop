@@ -5,6 +5,8 @@ import com.example.ecommerce.entity.User;
 import com.example.ecommerce.repository.CartRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -26,6 +28,10 @@ public class CartService {
     @Transactional
     public CartItem addToCart(User user, Long productId, Integer quantity) {
         var product = productService.getProductById(productId);
+
+        if (product.getStock() < quantity) {
+            throw new IllegalStateException("库存不足，剩余: " + product.getStock());
+        }
 
         var existingItem = cartRepository.findByUserAndProduct(user, product);
 
@@ -54,11 +60,10 @@ public class CartService {
         cartRepository.delete(item);
     }
 
-    public Double calculateTotal(User user) {
+    public BigDecimal calculateTotal(User user) {
         List<CartItem> items = getUserCart(user);
         return items.stream()
-                .mapToDouble(item ->
-                        item.getProduct().getPrice().doubleValue() * item.getQuantity())
-                .sum();
+                .map(item -> item.getProduct().getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
